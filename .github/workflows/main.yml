@@ -1,0 +1,44 @@
+name: Ayub Refer Engine 24/7
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Backup safety cron every 6 hours in case of any unexpected crash
+    - cron: '0 */6 * * *'
+
+# Prevents two bot instances from running together (zero 409 Conflict)
+concurrency:
+  group: ayub-refer-engine-runner
+  cancel-in-progress: false
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Ayub Refer Engine (by Md Ayub)
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+          ADMIN_ID: ${{ secrets.ADMIN_ID }}
+          STORAGE_CHANNEL_ID: ${{ secrets.STORAGE_CHANNEL_ID }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          WORKFLOW_FILE: run_bot.yml
+          RUN_DURATION_MINUTES: "340"
+        run: python bot.py
